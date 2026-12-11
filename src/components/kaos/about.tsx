@@ -6,12 +6,9 @@ import { translations } from '../../translations/translations';
 import { UI } from '../../translations/ui';
 import { KaosLogo } from './kaos-logo';
 import { ContactButtons, SocialLinks } from './contact-actions';
+import { SKILLS } from '../../lib/skills';
 import picture from '../../imgs/about.webp';
 
-const SKILLS = [
-  'HTML5', 'CSS3', 'Tailwind', 'React', 'Javascript', 'Typescript', 'Next.js', 'Kommo', 'GoHighLevel',
-  'Klaviyo', 'Metricool', 'Firebase', 'AI Agents', 'n8n', 'Chatbots', 'Automation', 'SEO', 'Branding',
-];
 
 interface AboutProps {
   reduced: boolean;

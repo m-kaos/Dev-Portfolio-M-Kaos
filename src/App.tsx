@@ -28,7 +28,7 @@ function Chrome() {
       >
         {UI[language].skipLink}
       </a>
-      <SiteHeader />
+      {pathname !== '/card' && <SiteHeader />}
       {pathname !== '/card' && <ScrollRail />}
       <Cursor />
       <QuickDM />

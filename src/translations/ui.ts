@@ -23,7 +23,7 @@ export interface UiCopy {
     games: { title: string; description: string };
   };
   finale: { line: string; card: string; top: string };
-  card: { title: string; flip: string; back: string; site: string };
+  card: { title: string; back: string; about: string; contact: string; services: string; stack: string; work: string; time: string; copy: string };
   skipLink: string;
 }
 
@@ -63,7 +63,7 @@ export const UI: Record<Language, UiCopy> = {
       },
     },
     finale: { line: 'That is all. Your move.', card: 'Business card mode', top: 'Back to the top' },
-    card: { title: 'Business card', flip: 'Flip the card', back: 'Back to the chaos', site: 'Full site' },
+    card: { title: 'Business card', back: 'Back to the chaos', about: 'About', contact: 'Contact', services: 'Services', stack: 'Stack', work: 'Work', time: 'local time', copy: 'click to copy' },
     skipLink: 'Skip to content',
   },
   es: {
@@ -101,7 +101,7 @@ export const UI: Record<Language, UiCopy> = {
       },
     },
     finale: { line: 'Eso es todo. Te toca.', card: 'Modo tarjeta', top: 'Volver arriba' },
-    card: { title: 'Tarjeta de presentación', flip: 'Voltear la tarjeta', back: 'Volver al caos', site: 'Sitio completo' },
+    card: { title: 'Tarjeta de presentación', back: 'Volver al caos', about: 'Sobre mí', contact: 'Contacto', services: 'Servicios', stack: 'Stack', work: 'Proyectos', time: 'hora local', copy: 'clic para copiar' },
     skipLink: 'Saltar al contenido',
   },
   fr: {
@@ -139,7 +139,7 @@ export const UI: Record<Language, UiCopy> = {
       },
     },
     finale: { line: 'C’est tout. À vous de jouer.', card: 'Mode carte de visite', top: 'Retour en haut' },
-    card: { title: 'Carte de visite', flip: 'Retourner la carte', back: 'Retour au chaos', site: 'Site complet' },
+    card: { title: 'Carte de visite', back: 'Retour au chaos', about: 'À propos', contact: 'Contact', services: 'Services', stack: 'Stack', work: 'Projets', time: 'heure locale', copy: 'cliquer pour copier' },
     skipLink: 'Aller au contenu',
   },
 };
