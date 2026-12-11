@@ -1,8 +1,9 @@
 # DevMKaos Portfolio
 
-Personal portfolio for Mauricio Guerra Navarro (KAOS). Dark editorial single page
-with a work gallery, a priced service catalogue, and a blog, in English, Spanish
-and French.
+Personal portfolio for Mauricio Guerra Navarro (KAOS). Red, loud and physical:
+a throwable 3D K, a portal through the logo, a horizontal work rail, a priced
+service menu and a blog, in English, Spanish and French. The design brief and
+device table live in `docs/scrollcraft/BRIEF.md`.
 
 Live repo: `m-kaos/Dev-Portfolio-M-Kaos`
 
@@ -19,11 +20,18 @@ alias or Tailwind v4 syntax here.
 | UI | React 19, TypeScript 4.9 |
 | Styling | Tailwind **v3**, tokens as HSL CSS variables in `src/index.css` |
 | Routing | `react-router-dom` 7, routes in `src/App.tsx` |
+| Motion | `gsap` 3 (ScrollTrigger) + `lenis` smooth scroll, one ticker in `src/lib/smooth-scroll.ts` |
+| 3D | `three`, lazy chunk loaded only by the hero (`src/components/kaos/logo-3d.tsx`) |
 | Icons | `lucide-react`, plus `react-icons/si` for brand marks |
 | Imports | relative paths — there is no path alias configured |
 
-Three themes switch the token block: default, `.dark`, `.glass`. The glass theme
-renders a fullscreen WebGL shader behind the content.
+One art direction, no themes: warm black `#0B0A0A`, bone `#F3EEE8`, red
+`#E8221B`. Raw values are CSS variables in `src/index.css` and Tailwind colours
+(`canvas`, `surface`, `bone`, `bone-soft`, `red`). The old shadcn HSL tokens stay
+mapped to the same palette so `/admin/work` keeps rendering.
+
+`@types/three` needs TypeScript 5 and CRA pins 4.9, so three is declared untyped in
+`src/types/three-shim.d.ts`.
 
 ## Scripts
 
@@ -38,18 +46,34 @@ a single page, so any static host works for the home route.
 
 ## Layout
 
-Sections are numbered in the UI and must stay in sync with `src/App.tsx` order:
+| Route | What |
+|---|---|
+| `/` | `src/pages/home.tsx`: loader, then the acts below |
+| `/card` | Business card mode, one screen, no scroll (`src/pages/card.tsx`) |
+| `/blog`, `/blog/:slug` | `src/pages/blog-index.tsx`, `src/pages/blog-post.tsx` |
+| `/admin/work` | Unlisted JSON editor for the work items |
 
-| # | Section | Component |
+Acts on the home page, all in `src/components/kaos/`:
+
+| Act | Component | Device |
 |---|---|---|
-| 01 | Work | `src/components/MyWork.tsx` |
-| 02 | Services | `src/components/services/services-section.tsx` |
-| 03 | About | `src/components/About.tsx` |
-| 04 | Blog | `src/components/Blog.tsx` |
-| 05 | More | `src/components/More.tsx` |
+| Loader | `loader.tsx` | The K draws itself, counter follows real preloading, red zoom into the hero |
+| Hero + portal | `stage.tsx` + `logo-3d.tsx` | Throwable 3D K that stamps its negative; scroll turns it into a K-shaped hole you fall through |
+| Work | `work-gallery.tsx` | Pinned horizontal rail, lean with scroll speed, screenshot wipes |
+| Services | `services-menu.tsx` | Price list as a menu, rows turn red on hover |
+| About | `about.tsx` | Photo revealed out of the K, red K shadow, velocity marquees |
+| Blog | `journal.tsx`, `blog-rows.tsx` | Rows with a cursor-following preview |
+| More | `more.tsx` | Two tilt tiles |
+| Finale | `finale.tsx` | KAOS wordmark, one CTA, footer |
 
-Renumbering means editing the literal in each component **and** the nav list in
-`src/components/Navigation.tsx`.
+Chrome: `site-header.tsx` (K, language, full-screen menu), `cursor.tsx`,
+`scroll-rail.tsx` (desktop only), `quick-dm.tsx` (opens on `OPEN_QUICK_DM_EVENT`).
+
+The mark is one SVG path in `src/lib/logo.ts`, traced from the simple logo. Every
+use (fill, stroke, mask hole, CSS mask, 3D extrusion) reads that path.
+
+Reduced motion keeps native scroll, swaps the portal for a plain hero, lays the
+work out as a grid and stops the marquees.
 
 ## Data
 
@@ -96,12 +120,12 @@ document are internal method and must stay out of this repo.
   components still use default exports and PascalCase. Match whichever folder you
   are in rather than rewriting the other half.
 - One component per file, kept under 200 lines.
-- Copy lives in `src/translations/translations.ts` (UI chrome) or in the services
-  copy files. All three languages are real; do not add a string to only one.
+- Copy lives in `src/translations/translations.ts` (portfolio content),
+  `src/translations/ui.ts` (redesign microcopy: loader, cursor, jokes) or in the
+  services copy files. All three languages are real; do not add a string to only one.
 - Touch targets 44px, visible focus rings, WCAG AA contrast.
-- `src/index.css` sets a transition on every element in the base layer. That is
-  deliberate — it carries the theme morph. A `prefers-reduced-motion` guard at the
-  bottom of the file neutralises it.
+- Animate transform and opacity (clip-path for wipes). Ease out, never ease in, on UI.
+  Hover effects are gated to `(hover: hover) and (pointer: fine)`.
 
 ## Open items
 
@@ -117,7 +141,4 @@ document are internal method and must stay out of this repo.
 - **About contains its own "Services" subsection** with vague capability blurbs
   that now competes with the priced section 02. Consider renaming it to
   "Capabilities" or removing it.
-- **`LanguageSelector.tsx` uses flag emojis** for the language buttons, which
-  breaks the no-emoji-in-UI rule. On Windows they render as US/ES/FR letter
-  pairs; on macOS they render as flags. Lucide has no flag set, so this needs a
-  decision rather than a swap.
+

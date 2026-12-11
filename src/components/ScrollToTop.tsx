@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { getLenis } from '../lib/smooth-scroll';
 
 /**
  * Opens every route at the top.
@@ -19,6 +20,7 @@ export function ScrollToTop(): null {
     // 'instant' rather than the CSS default: a smooth scroll on arrival reads
     // as the page sliding away under the visitor.
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    getLenis()?.scrollTo(0, { immediate: true, force: true });
   }, [pathname]);
 
   return null;

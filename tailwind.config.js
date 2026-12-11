@@ -8,12 +8,16 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['"General Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Clash Display"', '"General Sans"', 'system-ui', 'sans-serif'],
         mono: ['"Geist Mono"', 'monospace'],
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.23, 1, 0.32, 1)',
       },
       animation: {
         'pulse-subtle': 'pulse-subtle 2.5s ease-in-out infinite',
@@ -25,6 +29,13 @@ module.exports = {
         },
       },
       colors: {
+        canvas: 'var(--canvas)',
+        surface: 'var(--surface)',
+        'surface-2': 'var(--surface-2)',
+        bone: 'var(--bone)',
+        'bone-soft': 'var(--bone-soft)',
+        red: { DEFAULT: 'var(--red)', deep: 'var(--red-deep)' },
+        line: 'var(--line)',
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
