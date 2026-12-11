@@ -51,6 +51,11 @@ const GRAVITY = 2600;
 const WALL_BOUNCE = 0.62;
 const FLOOR_BOUNCE = 0.5;
 const STAMP_SPEED = 850;
+/** Released this close to its slot, without a throw, the K drops back in. */
+const SNAP_RADIUS = 0.75;
+const SNAP_SPEED = 520;
+/** Seconds the K stands still on the floor before it walks itself home. */
+const REST_BEFORE_RETURN = 5;
 const MAX_THROW = 5200;
 const CX = LOGO_WIDTH / 2;
 const CY = LOGO_HEIGHT / 2;
@@ -128,7 +133,7 @@ export default function Logo3D({
     let width = 1;
     let height = 1;
     const body = {
-      mode: 'home' as 'home' | 'free' | 'drag',
+      mode: 'home' as 'home' | 'free' | 'drag' | 'return',
       x: 0,
       y: 0,
       vx: 0,
@@ -143,6 +148,7 @@ export default function Logo3D({
       restTime: 0,
     };
     const drag = { ox: 0, oy: 0, tx: 0, ty: 0, history: [] as Array<{ x: number; y: number; t: number }> };
+    const ret = { fromX: 0, fromY: 0, fromAngle: 0, fromYaw: 0, start: 0, dur: 0.8, arc: 0 };
     let pull = 0;
     let pulledFar = false;
     let entrance = reduced ? 1 : 0;
@@ -204,6 +210,24 @@ export default function Logo3D({
       body.squash = -clamp(impact / 9000, 0.05, 0.28);
     };
 
+    /** Fly the K back into its slot: a short hop, one spin, a soft landing. */
+    const startReturn = (snap: boolean) => {
+      const home = getHome();
+      const dist = Math.hypot(home.x - body.x, home.y - body.y);
+      const turn = Math.PI * 2;
+      // Shortest way back to upright.
+      ret.fromAngle = body.angle - Math.round(body.angle / turn) * turn;
+      ret.fromX = body.x;
+      ret.fromY = body.y;
+      ret.fromYaw = body.yaw - Math.round(body.yaw / turn) * turn;
+      ret.start = performance.now();
+      ret.dur = snap ? 0.42 : clamp(0.55 + dist / 1800, 0.6, 1.05);
+      ret.arc = snap ? 0 : Math.min(dist * 0.35, 240);
+      body.vx = body.vy = body.av = body.yawV = 0;
+      body.restTime = 0;
+      body.mode = 'return';
+    };
+
     // ---- input -------------------------------------------------------------
     const local = (e: { clientX: number; clientY: number }) => ({ x: e.clientX, y: e.clientY });
 
@@ -261,11 +285,17 @@ export default function Logo3D({
         body.vx *= 0.2;
         body.vy *= 0.2;
       }
+      document.documentElement.classList.remove('k-dragging');
+      const home = getHome();
+      const near = Math.hypot(home.x - body.x, home.y - body.y) < home.height * SNAP_RADIUS;
+      if (near && Math.hypot(body.vx, body.vy) < SNAP_SPEED) {
+        startReturn(true);
+        return;
+      }
       body.av = clamp(body.vx * 0.0022, -14, 14);
       body.yawV += body.vx * 0.004;
       body.mode = 'free';
       body.restTime = 0;
-      document.documentElement.classList.remove('k-dragging');
     };
 
     // Touch: claim the gesture only when it starts on the K, so the page still scrolls.
@@ -319,6 +349,7 @@ export default function Logo3D({
     const step = (dt: number, t: number) => {
       const home = getHome();
       body.size = lerp(body.size, home.height, 0.2);
+      if (canvas.dataset.mode !== body.mode) canvas.dataset.mode = body.mode;
 
       if (body.mode === 'home') {
         body.x = home.x;
@@ -335,6 +366,19 @@ export default function Logo3D({
         const swing = clamp(-vx * 0.00018, -0.8, 0.8);
         body.angle = lerp(body.angle, swing, 0.12);
         body.yaw = lerp(body.yaw, clamp(vx * 0.0004, -0.7, 0.7), 0.1);
+      } else if (body.mode === 'return') {
+        const k = clamp((t - ret.start) / (ret.dur * 1000), 0, 1);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const homeYaw = Math.sin(t * 0.0009) * 0.42;
+        body.x = lerp(ret.fromX, home.x, e);
+        body.y = lerp(ret.fromY, home.y, e) - Math.sin(Math.PI * k) * ret.arc;
+        body.angle = lerp(ret.fromAngle, 0, e);
+        body.yaw = lerp(ret.fromYaw, (ret.arc > 0 ? Math.PI * 2 : 0) + homeYaw, e);
+        if (k >= 1) {
+          body.mode = 'home';
+          body.angle = 0;
+          body.squash = -0.16;
+        }
       } else {
         body.vy += GRAVITY * dt;
         body.vx *= 0.9985;
@@ -371,6 +415,14 @@ export default function Logo3D({
           body.av += (upright - body.angle) * 9 * dt;
           body.av *= 0.9;
         }
+        // Standing still on the floor long enough: go home.
+        const turn = Math.PI * 2;
+        const tilt = Math.abs(body.angle - Math.round(body.angle / turn) * turn);
+        const grounded = body.y + ey >= height - 1;
+        const still = grounded && body.vy === 0 && Math.abs(body.vx) < 45 && Math.abs(body.av) < 0.4 && tilt < 0.1;
+        body.restTime = still ? body.restTime + dt : 0;
+        if (body.restTime >= REST_BEFORE_RETURN) startReturn(false);
+
         body.yawV *= 0.985;
         body.yaw += body.yawV * dt;
         body.yaw = lerp(body.yaw, Math.sin(t * 0.0011) * 0.3, 0.01);

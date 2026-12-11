@@ -4,7 +4,6 @@ import { onScrollVelocity } from '../../lib/smooth-scroll';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { translations } from '../../translations/translations';
 import { UI } from '../../translations/ui';
-import { LOGO_MASK_URL } from '../../lib/logo';
 import { KaosLogo } from './kaos-logo';
 import { ContactButtons, SocialLinks } from './contact-actions';
 import picture from '../../imgs/about.webp';
@@ -19,8 +18,7 @@ interface AboutProps {
 }
 
 /**
- * Act 5. His face shows up inside the K first, then the K opens to the whole
- * photo while a red K hangs behind it like a shadow. Tools stream past at the
+ * Act 5. The photo wipes up whole while a red K hangs behind it like a shadow. Tools stream past at the
  * speed you scroll.
  */
 export function About({ reduced }: AboutProps): React.ReactElement {
@@ -35,16 +33,17 @@ export function About({ reduced }: AboutProps): React.ReactElement {
   useEffect(() => {
     if (reduced || !photoRef.current || !sectionRef.current) return undefined;
     const photo = photoRef.current;
-    const reveal = gsap.fromTo(
-      photo,
-      { '--mask': '100%' },
-      {
-        '--mask': '1400%',
-        duration: 1.8,
-        ease: 'expo.inOut',
-        scrollTrigger: { trigger: photo, start: 'top 62%', once: true },
-      },
-    );
+    const img = photo.querySelector('img');
+    // The whole photo, never cropped: it wipes up out of the floor while the
+    // picture settles from a slow push-in.
+    const reveal = gsap
+      .timeline({ scrollTrigger: { trigger: photo, start: 'top 78%', once: true } })
+      .fromTo(
+        photo,
+        { clipPath: 'inset(100% 0% 0% 0% round 6px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1.25, ease: 'expo.inOut' },
+      )
+      .fromTo(img, { scale: 1.35 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.15);
     const drift = gsap.fromTo(
       shadowRef.current,
       { yPercent: 12, rotate: -14 },
@@ -80,18 +79,8 @@ export function About({ reduced }: AboutProps): React.ReactElement {
           />
           <div
             ref={photoRef}
-            className="k-logo-mask relative aspect-[9/16] overflow-hidden rounded-[6px]"
-            style={
-              {
-                '--mask': reduced ? '1400%' : '100%',
-                WebkitMaskImage: LOGO_MASK_URL,
-                maskImage: LOGO_MASK_URL,
-                WebkitMaskSize: 'auto var(--mask)',
-                maskSize: 'auto var(--mask)',
-                WebkitMaskPosition: '49% 44%',
-                maskPosition: '49% 44%',
-              } as React.CSSProperties
-            }
+            className="relative aspect-[9/16] overflow-hidden rounded-[6px]"
+            style={reduced ? undefined : { clipPath: 'inset(100% 0% 0% 0% round 6px)' }}
           >
             <img
               src={picture}
@@ -100,7 +89,7 @@ export function About({ reduced }: AboutProps): React.ReactElement {
               height={1600}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover will-change-transform"
             />
           </div>
         </div>

@@ -44,7 +44,7 @@ export function Finale({ reduced }: FinaleProps): React.ReactElement {
 
   return (
     <footer id="footer" className="relative overflow-hidden bg-canvas px-5 pt-24 md:px-8 md:pt-36">
-      <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start gap-8 md:flex-row md:items-end md:justify-between">
         <p className="font-display max-w-xl text-[clamp(2rem,4.4vw,3.8rem)] font-semibold leading-[1] tracking-[-0.02em]">
           {ui.finale.line}
         </p>
@@ -62,7 +62,7 @@ export function Finale({ reduced }: FinaleProps): React.ReactElement {
       <div
         ref={markRef}
         aria-hidden="true"
-        className="font-display mt-20 flex select-none items-end justify-center font-semibold leading-[0.78] tracking-[-0.045em] text-red md:mt-28"
+        className="font-display pointer-events-none relative z-0 mt-20 flex select-none items-end justify-center font-semibold leading-[0.78] tracking-[-0.045em] text-red md:mt-28"
         style={{ fontSize: 'min(36vw, 62svh)' }}
       >
         <span className="line-mask" style={{ paddingTop: '0.2em' }}>
@@ -79,7 +79,7 @@ export function Finale({ reduced }: FinaleProps): React.ReactElement {
         ))}
       </div>
 
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-line py-8 text-sm text-bone-soft md:flex-row md:items-center md:justify-between">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 border-t border-line bg-canvas py-8 text-sm text-bone-soft md:flex-row md:items-center md:justify-between">
         <p>
           © {new Date().getFullYear()} {t.footer.rights}
         </p>
